@@ -8,7 +8,7 @@ This is not a legal document, but rather well-meaning notes to help developers, 
 
 ## Firebase SDK usage
 
-MapSwipe uses the following components of [react-native-firebase](rnfirebase.io):
+MapSwipe uses the following components of [react-native-firebase](https://rnfirebase.io):
 
 - `app`: the core functionality of the SDK
 - `analytics`: this allows us to understand how much the app is used and in which countries. We are trying to remove as much information from it as possible, because we've never really been able to make use of it anyway :)
@@ -21,7 +21,7 @@ MapSwipe does not use any advertising features.
 
 ## Sentry
 
-Debugging a mobile app once released to an app store is almost impossible without the app sending back some sort of technical information when it hits a problems. We use a service called [Sentry](sentry.io) which sends information from the app when there's a bug in it.
+Debugging a mobile app once released to an app store is almost impossible without the app sending back some sort of technical information when it hits a problems. We use a service called [Sentry](https://sentry.io) which sends information from the app when there's a bug in it.
 
 The information it collects includes:
 - a user Id, which we don't link to any other information (meaning we as developers have no idea who encountered the bug, which is often frustrating when trying to fix them)
