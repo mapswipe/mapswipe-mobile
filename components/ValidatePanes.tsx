@@ -26,6 +26,7 @@ import {
     SPACING_4XS,
 } from '@/constants/dimensions';
 import { type AppTheme } from '@/constants/theme';
+import useTheme from '@/hooks/useTheme';
 import useThemedStyles from '@/hooks/useThemedStyles';
 import {
     getBbox,
@@ -41,6 +42,10 @@ import {
 } from '@/utils/types';
 
 const PANE_GAP = SPACING_3XS;
+// The scale bar's svg is far taller than what it draws; clip the empty part
+// so it can sit right above the credits
+const SCALE_BAR_HEIGHT = 34;
+const PANE_LINE_WIDTH = 2;
 const MAX_PANE_HEIGHT_RATIO = 3 / 4;
 // Room kept free for the zoom buttons next to the credits
 const CONTROLS_RESERVED_WIDTH = 56;
@@ -66,12 +71,17 @@ const createStyles = (theme: AppTheme) => StyleSheet.create({
     },
     label: {
         alignSelf: 'flex-start',
-        paddingHorizontal: SPACING_4XS,
+        paddingHorizontal: SPACING_3XS,
         paddingVertical: 2,
         borderRadius: 4,
-        backgroundColor: theme.overlay,
+        overflow: 'hidden',
         color: theme.textOnPrimary,
         fontSize: FONT_SIZE_XS,
+        fontWeight: '600',
+    },
+    scaleBarClip: {
+        height: SCALE_BAR_HEIGHT,
+        overflow: 'hidden',
     },
     controlsOverlay: {
         position: 'absolute',
@@ -79,10 +89,11 @@ const createStyles = (theme: AppTheme) => StyleSheet.create({
         right: SPACING_3XS,
     },
     eyeButton: {},
-    creditsOverlay: {
+    bottomLeftOverlay: {
         position: 'absolute',
         bottom: SPACING_3XS,
         left: SPACING_3XS,
+        gap: SPACING_4XS,
     },
     creditsOverlayBesideControls: {
         right: CONTROLS_RESERVED_WIDTH,
@@ -104,12 +115,14 @@ interface PaneProps {
     geoJson: FeatureGeoJson;
     tileServer: FbObjRasterTileServer;
     label?: string;
+    // Set only in the two-pane layout; picks the label and outline colour
+    variant?: 'before' | 'after';
     width: number;
     height: number;
     zoom: number | undefined;
     latitude: number | undefined;
     hideLines: boolean;
-    showScaleBar: boolean;
+    showScaleBar?: boolean;
     controls?: React.ReactNode;
 }
 
@@ -118,16 +131,23 @@ function ValidatePane(props: PaneProps) {
         geoJson,
         tileServer,
         label,
+        variant,
         width,
         height,
         zoom,
         latitude,
         hideLines,
-        showScaleBar,
+        showScaleBar = false,
         controls,
     } = props;
 
+    const theme = useTheme();
     const styles = useThemedStyles(createStyles);
+
+    // One colour per variant, shared by the label chip and the outline
+    const accentColor = isDefined(variant)
+        ? { before: theme.primaryGreen, after: theme.info }[variant]
+        : undefined;
 
     return (
         <View style={[styles.pane, { height }]}>
@@ -136,34 +156,43 @@ function ValidatePane(props: PaneProps) {
                 tileServer={tileServer}
                 hideLines={hideLines}
                 zoomLevel={zoom}
+                lineColor={accentColor}
+                lineWidth={isDefined(accentColor) ? PANE_LINE_WIDTH : undefined}
                 style={styles.mapTile}
             />
             <View style={styles.topLeftOverlay} pointerEvents="none">
                 {isDefined(label) && (
-                    <Text style={styles.label}>
+                    <Text
+                        style={StyleSheet.flatten([
+                            styles.label,
+                            { backgroundColor: accentColor ?? theme.overlay },
+                        ])}
+                    >
                         {label}
                     </Text>
                 )}
-                {showScaleBar && isDefined(latitude) && isDefined(zoom) && (
-                    <ScaleBar
-                        latitude={latitude}
-                        referenceSize={SCALE_BAR_REFERENCE_SIZE}
-                        tileSize={width}
-                        zoomLevel={getScaleBarZoomLevel(zoom)}
-                        inline
-                    />
-                )}
             </View>
-            {isDefined(tileServer.credits) && (
-                <View
-                    style={[
-                        styles.creditsOverlay,
-                        isDefined(controls)
-                            ? styles.creditsOverlayBesideControls
-                            : styles.creditsOverlayFull,
-                    ]}
-                    pointerEvents="none"
-                >
+            <View
+                style={[
+                    styles.bottomLeftOverlay,
+                    isDefined(controls)
+                        ? styles.creditsOverlayBesideControls
+                        : styles.creditsOverlayFull,
+                ]}
+                pointerEvents="none"
+            >
+                {showScaleBar && isDefined(latitude) && isDefined(zoom) && (
+                    <View style={styles.scaleBarClip}>
+                        <ScaleBar
+                            latitude={latitude}
+                            referenceSize={SCALE_BAR_REFERENCE_SIZE}
+                            tileSize={width}
+                            zoomLevel={getScaleBarZoomLevel(zoom)}
+                            inline
+                        />
+                    </View>
+                )}
+                {isDefined(tileServer.credits) && (
                     <Text
                         style={styles.credits}
                         numberOfLines={1}
@@ -171,8 +200,8 @@ function ValidatePane(props: PaneProps) {
                     >
                         {tileServer.credits}
                     </Text>
-                </View>
-            )}
+                )}
+            </View>
             {isDefined(controls) && (
                 <BlockListView spacing="xs" style={styles.controlsOverlay}>
                     {controls}
@@ -278,24 +307,25 @@ function ValidatePanes(props: Props) {
                             geoJson={geoJson}
                             tileServer={preEventTileServer}
                             label={t('validateBefore')}
+                            variant="before"
                             width={paneWidth}
                             height={paneHeight}
                             zoom={zoom}
                             latitude={latitude}
                             hideLines={hideLines}
-                            showScaleBar
                         />
                     )}
                     <ValidatePane
                         geoJson={geoJson}
                         tileServer={tileServer}
                         label={hasPreEvent ? t('validateAfter') : undefined}
+                        variant={hasPreEvent ? 'after' : undefined}
                         width={paneWidth}
                         height={paneHeight}
                         zoom={zoom}
                         latitude={latitude}
                         hideLines={hideLines}
-                        showScaleBar={!hasPreEvent}
+                        showScaleBar
                         controls={controls}
                     />
                 </>

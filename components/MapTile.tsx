@@ -35,6 +35,8 @@ interface Props {
     tileServer: FbObjRasterTileServer;
     hideLines?: boolean;
     zoomLevel?: number;
+    lineColor?: string;
+    lineWidth?: number;
     // Applied to the tile container, e.g. `{ flex: 1 }` so the map fills a
     // flex slot (the container otherwise sizes to content and can collapse).
     style?: StyleProp<ViewStyle>;
@@ -58,6 +60,8 @@ function MapTile(props: Props) {
         tileServer,
         hideLines = false,
         zoomLevel,
+        lineColor = '#ffffff',
+        lineWidth = 1,
         style,
     } = props;
 
@@ -105,10 +109,10 @@ function MapTile(props: Props) {
     ), [center, zoomLevel]);
 
     const linePaint = useMemo(() => ({
-        'line-width': 1,
+        'line-width': lineWidth,
         'line-opacity': hideLines ? 0 : 0.9,
-        'line-color': '#ffffff',
-    }), [hideLines]);
+        'line-color': lineColor,
+    }), [hideLines, lineColor, lineWidth]);
 
     return (
         <View style={[styles.container, style]}>
