@@ -20,7 +20,7 @@
   "enterSelectionMode": "進入選擇模式",
   "exitSelectionMode": "離開選擇模式",
   "imageLoadFailedRetry": "無法載入影像，點一下再試一次",
-  "validateBefore": "先前",
+  "validateBefore": "之前",
   "validateAfter": "之後",
   "validateImageryIncompleteTitle": "無法顯示這個專案",
   "validateImageryIncompleteDescription": "影像設定不完整。請聯繫專案管理員。"
