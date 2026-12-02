@@ -60,5 +60,14 @@
       "* Fix locate project image redirection issue",
       "* Add proper android/ios version while saving data"
     ]
+  },
+  "3.1.0": {
+    "changes": [
+      "Compare Before and After event imagery with maps that zoom together.",
+      "Clear, colour-coded labels and feature outlines, with a scale bar.",
+      "Zoom controls and improved feature framing for better context.",
+      "Optimised imagery loading within supported zoom levels.",
+      "Updated Validate tutorial."
+    ]
   }
 }
