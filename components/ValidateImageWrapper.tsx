@@ -12,6 +12,7 @@ import {
     Text,
     TouchableOpacity,
     View,
+    type ViewStyle,
 } from 'react-native';
 import {
     Gesture,
@@ -27,6 +28,7 @@ import {
     type ImageLoadEventData,
 } from 'expo-image';
 
+import { SPACING_3XS } from '@/constants/dimensions';
 import upgradeToHttps from '@/utils/url';
 
 import HideTileSelectionButton from './HideTileSelectionButton';
@@ -69,10 +71,7 @@ const styles = StyleSheet.create({
     },
     hideButton: {
         position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        alignItems: 'center',
+        zIndex: 12,
     },
 });
 
@@ -121,6 +120,18 @@ function calculateBbox(
         y: `${(y1 / naturalHeight) * renderedHeight + yExcess / 2}px`,
         width: `${(w / naturalWidth) * renderedWidth}px`,
         height: `${(h / naturalHeight) * renderedHeight}px`,
+    };
+}
+
+function getHideButtonPosition(dimensions: ImageDimensions | undefined): ViewStyle {
+    const {
+        naturalHeight, naturalWidth, clientHeight, clientWidth,
+    } = dimensions ?? {};
+    if (!naturalHeight || !naturalWidth || !clientHeight || !clientWidth) return {};
+    const scale = Math.min(clientWidth / naturalWidth, clientHeight / naturalHeight);
+    return {
+        right: (clientWidth - naturalWidth * scale) / 2 + SPACING_3XS,
+        bottom: (clientHeight - naturalHeight * scale) / 2 + SPACING_3XS,
     };
 }
 
@@ -316,15 +327,16 @@ export default function ImageWrapper({
                         </Svg>
                     </Animated.View>
                 )}
-                {!error && (
-                    <View style={styles.hideButton}>
-                        <HideTileSelectionButton
-                            isPressed={hideShapeSource}
-                            handleHideTileSelectionPressIn={handleHideTilePressIn}
-                            handleHideTileSelectionPressOut={handleHideTilePressOut}
-                            size="large"
-                        />
-                    </View>
+                {!error && bboxForBox && (
+                    <HideTileSelectionButton
+                        isPressed={hideShapeSource}
+                        handleHideTileSelectionPressIn={handleHideTilePressIn}
+                        handleHideTileSelectionPressOut={handleHideTilePressOut}
+                        containerStyle={[
+                            styles.hideButton,
+                            getHideButtonPosition(imageDimensions),
+                        ]}
+                    />
                 )}
             </View>
         </GestureDetector>

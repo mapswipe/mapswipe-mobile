@@ -1,4 +1,7 @@
-import { useCallback } from 'react';
+import {
+    useCallback,
+    useRef,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     StyleSheet,
@@ -56,6 +59,8 @@ const styles = StyleSheet.create({
     },
 });
 
+type ResultsUpdate = Results | ((prev: Results) => Results);
+
 interface Props {
     tutorial: FbTutorial;
     screen: FbScreen;
@@ -96,8 +101,8 @@ function TutorialScenarioPage(props: Props) {
         onScenarioResultsChange(screenIndex, next);
     }, [screenIndex, onScenarioResultsChange]);
 
-    const handleSubmit = useCallback(() => {
-        const correct = isScenarioCorrect(tutorial.projectType, tasks, results);
+    const evaluate = useCallback((answers: Results) => {
+        const correct = isScenarioCorrect(tutorial.projectType, tasks, answers);
         if (!correct) {
             const isOutOfAttempts = attempts + 1 >= TUTORIAL_MAX_ATTEMPTS;
             showAlert({
@@ -109,7 +114,27 @@ function TutorialScenarioPage(props: Props) {
             });
         }
         onScenarioSubmit(screenIndex, correct);
-    }, [tutorial.projectType, tasks, results, attempts, screenIndex, onScenarioSubmit, t]);
+        return correct;
+    }, [tutorial.projectType, tasks, attempts, screenIndex, onScenarioSubmit, t]);
+
+    const handleSubmit = useCallback(() => {
+        evaluate(results);
+    }, [evaluate, results]);
+
+    const checksOnSelect = tutorial.projectType === PROJECT_TYPE_VALIDATE_IMAGE
+        && tasks.length > 0
+        && !!tutorial.customOptions?.length;
+
+    const solvedRef = useRef(false);
+
+    const handleSelectAndCheck = useCallback((update: ResultsUpdate) => {
+        if (solvedRef.current) {
+            return;
+        }
+        const answers = typeof update === 'function' ? update(results) : update;
+        onScenarioResultsChange(screenIndex, answers);
+        solvedRef.current = evaluate(answers);
+    }, [results, screenIndex, onScenarioResultsChange, evaluate]);
 
     const handleShowAnswers = useCallback(() => {
         const referenceResults = getReferenceResults(tasks, tutorial.projectType);
@@ -153,7 +178,7 @@ function TutorialScenarioPage(props: Props) {
                     tutorial={tutorial}
                     tasks={tasks}
                     results={results}
-                    onResultsChange={handleResultsChange}
+                    onResultsChange={handleSelectAndCheck}
                     disabled={disabled}
                 />
             );
@@ -188,25 +213,33 @@ function TutorialScenarioPage(props: Props) {
     }
 
     const showShowAnswersButton = attempts >= TUTORIAL_MAX_ATTEMPTS && state !== 'correct';
-    const actionButton = showShowAnswersButton ? (
-        <Button
-            name="show-answers"
-            title={t('showAnswers')}
-            colorVariant="info"
-            styleVariant="filled"
-            disabled={state === 'answers-shown'}
-            onPress={handleShowAnswers}
-        />
-    ) : (
-        <Button
-            name="submit"
-            title={t('checkAnswer', { attempts, max: TUTORIAL_MAX_ATTEMPTS })}
-            colorVariant="primaryGreen"
-            styleVariant="filled"
-            disabled={state === 'correct'}
-            onPress={handleSubmit}
-        />
-    );
+    const renderActionButton = () => {
+        if (showShowAnswersButton) {
+            return (
+                <Button
+                    name="show-answers"
+                    title={t('showAnswers')}
+                    colorVariant="info"
+                    styleVariant="filled"
+                    disabled={state === 'answers-shown'}
+                    onPress={handleShowAnswers}
+                />
+            );
+        }
+        if (checksOnSelect) {
+            return null;
+        }
+        return (
+            <Button
+                name="submit"
+                title={t('checkAnswer', { attempts, max: TUTORIAL_MAX_ATTEMPTS })}
+                colorVariant="primaryGreen"
+                styleVariant="filled"
+                disabled={state === 'correct'}
+                onPress={handleSubmit}
+            />
+        );
+    };
 
     return (
         <BlockListView style={styles.container} spacing="sm">
@@ -214,7 +247,7 @@ function TutorialScenarioPage(props: Props) {
             <View style={styles.sessionSlot}>
                 {session}
             </View>
-            {actionButton}
+            {renderActionButton()}
         </BlockListView>
     );
 }
