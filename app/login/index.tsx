@@ -148,6 +148,13 @@ function Login() {
                             }}
                             title={t('createNewAccount')}
                         />
+                        <Link
+                            spacing="xs"
+                            href={{
+                                pathname: '/login/osm',
+                            }}
+                            title={t('loginSignupWithOSM')}
+                        />
                     </BlockListView>
                 </BlockListView>
             </BlockListView>
