@@ -15,10 +15,10 @@
   },
   "3.0.3": {
     "changes": [
-      "- Fixed tutorial rendering.",
-      "- Fixed private project listing by filtering projects based on team membership.",
-      "- Improved the Projects page to display the project topic, region, number, and organization (where available).",
-      "- Fixed an issue that prevented users from opening projects with progress below 100%."
+      "Fixed tutorial rendering.",
+      "Fixed private project listing by filtering projects based on team membership.",
+      "Improved the Projects page to display the project topic, region, number, and organization (where available).",
+      "Fixed an issue that prevented users from opening projects with progress below 100%."
     ]
   },
   "3.0.4": {
@@ -52,13 +52,13 @@
   },
   "3.0.9": {
     "changes": [
-      "* Update translations for multiple languages"
+      "Update translations for multiple languages"
     ]
   },
   "3.0.10": {
     "changes": [
-      "* Fix locate project image redirection issue",
-      "* Add proper android/ios version while saving data"
+      "Fix locate project image redirection issue",
+      "Add proper android/ios version while saving data"
     ]
   },
   "3.1.0": {

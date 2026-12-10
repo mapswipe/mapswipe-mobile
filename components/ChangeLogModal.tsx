@@ -1,7 +1,7 @@
 import {
+    memo,
     useCallback,
     useEffect,
-    useMemo,
     useState,
 } from 'react';
 import {
@@ -20,8 +20,9 @@ import { SCREEN_HEIGHT } from '@/constants/dimensions';
 import changeLogs from '@/changeLog.json';
 
 const LAST_VIEWED_CHANGELOG_VERSION_KEY = '@lastViewedChangelogVersion';
+const MAX_VERSIONS_TO_SHOW = 5;
 
-const allChangeLogs: Record<string, { changes: string[] } | undefined> = changeLogs;
+const currentVersion = Constants.expoConfig?.version;
 
 const styles = StyleSheet.create({
     changeList: {
@@ -33,47 +34,58 @@ const styles = StyleSheet.create({
     },
 });
 
+function compareVersions(a: string, b: string) {
+    const pa = a.split('.').map(Number);
+    const pb = b.split('.').map(Number);
+    for (let i = 0; i < 3; i += 1) {
+        if (pa[i] !== pb[i]) {
+            return (pa[i] ?? 0) - (pb[i] ?? 0);
+        }
+    }
+    return 0;
+}
+
+function getUnseenVersions(lastViewed: string, current: string) {
+    return Object.keys(changeLogs)
+        .filter((version) => (
+            compareVersions(version, lastViewed) > 0
+            && compareVersions(version, current) <= 0
+        ))
+        .sort((a, b) => compareVersions(b, a))
+        .slice(0, MAX_VERSIONS_TO_SHOW) as (keyof typeof changeLogs)[];
+}
+
 function ChangeLogModal() {
+    const [versions, setVersions] = useState<(keyof typeof changeLogs)[]>([]);
+    const [lastViewedVersion, setLastViewedVersion] = useState<string>();
     const [visible, setVisible] = useState(false);
 
-    const currentVersion = Constants.expoConfig?.version;
-
-    const currentVersionChanges = useMemo(() => {
-        if (!currentVersion) {
-            return undefined;
-        }
-        return allChangeLogs[currentVersion]?.changes;
-    }, [currentVersion]);
-
     useEffect(() => {
-        if (!currentVersion || !currentVersionChanges) {
+        if (!currentVersion) {
             return;
         }
-        AsyncStorage.getItem(LAST_VIEWED_CHANGELOG_VERSION_KEY).then((value) => {
-            if (value === null) {
-                AsyncStorage.setItem(
-                    LAST_VIEWED_CHANGELOG_VERSION_KEY,
-                    currentVersion,
-                );
+        AsyncStorage.getItem(LAST_VIEWED_CHANGELOG_VERSION_KEY).then((lastViewed) => {
+            if (lastViewed === null) {
+                AsyncStorage.setItem(LAST_VIEWED_CHANGELOG_VERSION_KEY, currentVersion);
                 return;
             }
-            if (value !== currentVersion) {
+            const unseen = getUnseenVersions(lastViewed, currentVersion);
+            if (unseen.length > 0) {
+                setVersions(unseen);
+                setLastViewedVersion(lastViewed);
                 setVisible(true);
             }
         });
-    }, [currentVersion, currentVersionChanges]);
+    }, []);
 
-    const handleClose = useCallback(async () => {
-        if (currentVersion) {
-            await AsyncStorage.setItem(
-                LAST_VIEWED_CHANGELOG_VERSION_KEY,
-                currentVersion,
-            );
-        }
+    const handleClose = useCallback(() => {
         setVisible(false);
-    }, [currentVersion]);
+        if (currentVersion) {
+            AsyncStorage.setItem(LAST_VIEWED_CHANGELOG_VERSION_KEY, currentVersion);
+        }
+    }, []);
 
-    if (!currentVersionChanges) {
+    if (versions.length === 0) {
         return null;
     }
 
@@ -89,19 +101,27 @@ function ChangeLogModal() {
                     MapSwipe has been updated!
                 </Text>
                 <Text>
-                    {`Here's a summary of what's changed in v${currentVersion}`}
+                    {versions.length > 1
+                        ? `Here's what's new since v${lastViewedVersion}`
+                        : `Here's a summary of what's changed in v${currentVersion}`}
                 </Text>
                 <ScrollView
                     style={styles.changeList}
                     nestedScrollEnabled
                 >
-                    <BlockListView spacing="xs">
-                        {currentVersionChanges.map((change, index) => (
-                            // eslint-disable-next-line react/no-array-index-key
-                            <View key={index} style={styles.changeRow}>
-                                <Text>-</Text>
-                                <Text>{change}</Text>
-                            </View>
+                    <BlockListView spacing="sm">
+                        {versions.map((version) => (
+                            <BlockListView key={version} spacing="xs">
+                                <Text variant="label">
+                                    {`v${version}`}
+                                </Text>
+                                {changeLogs[version].changes.map((change) => (
+                                    <View key={change} style={styles.changeRow}>
+                                        <Text>-</Text>
+                                        <Text>{change}</Text>
+                                    </View>
+                                ))}
+                            </BlockListView>
                         ))}
                     </BlockListView>
                 </ScrollView>
@@ -110,4 +130,4 @@ function ChangeLogModal() {
     );
 }
 
-export default ChangeLogModal;
+export default memo(ChangeLogModal);
