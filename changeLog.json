@@ -69,5 +69,14 @@
       "Optimised imagery loading within supported zoom levels.",
       "Updated Validate tutorial."
     ]
+  },
+  "3.1.1": {
+    "changes": [
+      "Sign in with your OpenStreetMap account from the login page.",
+      "Assess Images tutorial now checks your answers before letting you continue.",
+      "Fixed the image view button being pushed outside the image in assess image.",
+      "Improved tile layout and paging on iPad.",
+      "Fixed header titles and buttons overlapping on iOS."
+    ]
   }
 }
