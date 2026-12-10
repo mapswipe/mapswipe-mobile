@@ -53,14 +53,14 @@ function ValidateImageTutorialSession(props: TutorialSessionProps) {
     const [imagesLoading, setImagesLoading] = useState<Record<number, boolean>>({});
 
     const handleSelect = useCallback((taskId: string, value: number) => {
-        if (disabled) {
+        if (disabled || results[taskId] === value) {
             return;
         }
         onResultsChange((prev) => ({
             ...prev,
             [taskId]: value,
         }));
-    }, [disabled, onResultsChange]);
+    }, [disabled, results, onResultsChange]);
 
     const handleImageLoadStart = useCallback((itemIndex: number) => {
         setImagesLoading((prev) => ({ ...prev, [itemIndex]: true }));

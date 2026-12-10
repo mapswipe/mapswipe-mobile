@@ -191,7 +191,7 @@ export function isScenarioCorrect(
     tasks: AnyTutorialTask[],
     results: Results,
 ): boolean {
-    if (projectType === PROJECT_TYPE_VALIDATE_IMAGE || projectType === PROJECT_TYPE_STREET) {
+    if (projectType === PROJECT_TYPE_STREET) {
         return true;
     }
     if (tasks.length === 0) {
