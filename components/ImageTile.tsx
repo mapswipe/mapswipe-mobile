@@ -3,12 +3,14 @@ import {
     useState,
 } from 'react';
 import {
-    ImageBackground,
     Pressable,
     StyleSheet,
     View,
 } from 'react-native';
-import { Image } from 'expo-image';
+import {
+    Image,
+    ImageBackground,
+} from 'expo-image';
 
 import Icon, { type IconName } from '@/components/Icon';
 import ImageLoadError from '@/components/ImageLoadError';

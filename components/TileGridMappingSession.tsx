@@ -27,6 +27,7 @@ import {
     mapToList,
 } from '@togglecorp/fujs';
 
+import PrefetchImages, { PREFETCH_SCREEN_COUNT } from '@/components/PrefetchImages';
 import ProgressBar from '@/components/ProgressBar';
 import ScaleBar from '@/components/ScaleBar';
 import useAccessibility from '@/hooks/useAccessibility';
@@ -217,6 +218,13 @@ function TileGridMappingSession(props: Props) {
         );
     }, [tasks]);
 
+    // Two tile columns per page
+    const upcomingUrls = useMemo(() => (
+        groupedTasks
+            .slice((currentPage + 1) * 2, (currentPage + 1 + PREFETCH_SCREEN_COUNT) * 2)
+            .flatMap(({ taskList }) => taskList.flatMap(({ url, urlB }) => [url, urlB]))
+    ), [groupedTasks, currentPage]);
+
     const flatListRef = useRef<FlatList<typeof groupedTasks[number]>>(null);
 
     const tileWidth = Math.min(pageWidth / 2, pageHeight / 4);
@@ -327,6 +335,7 @@ function TileGridMappingSession(props: Props) {
 
     return (
         <>
+            <PrefetchImages urls={upcomingUrls} />
             {/* eslint-disable-next-line react/jsx-props-no-spreading */}
             <View style={styles.tileGridWrapper} {...swipeResponder.panHandlers}>
                 <FlatList
