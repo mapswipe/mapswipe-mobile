@@ -33,6 +33,7 @@ import {
 import Button from '@/components/Button';
 import InlineListView from '@/components/InlineListView';
 import LocateTile from '@/components/LocateTile';
+import PrefetchImages, { PREFETCH_SCREEN_COUNT } from '@/components/PrefetchImages';
 import ProgressBar from '@/components/ProgressBar';
 import ScaleBar from '@/components/ScaleBar';
 import Text from '@/components/Text';
@@ -195,6 +196,12 @@ function LocateFeaturesMappingSession(props: Props) {
         }
         return buildTasks(projectDetails, groupDetails);
     }, [groupDetails, projectDetails]);
+
+    const upcomingUrls = useMemo(() => (
+        tasks
+            .slice(currentTaskIndex + 1, currentTaskIndex + 1 + PREFETCH_SCREEN_COUNT)
+            .map(({ url }) => url)
+    ), [tasks, currentTaskIndex]);
 
     const flatListRef = useRef<FlatList<typeof tasks[number]>>(null);
 
@@ -420,6 +427,7 @@ function LocateFeaturesMappingSession(props: Props) {
 
     return (
         <>
+            <PrefetchImages urls={upcomingUrls} />
             <View
                 style={StyleSheet.flatten([
                     styles.controlsBar,

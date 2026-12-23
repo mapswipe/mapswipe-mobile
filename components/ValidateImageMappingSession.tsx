@@ -23,6 +23,7 @@ import BlockListView from '@/components/BlockListView';
 import { type IconName } from '@/components/Icon';
 import IconButton from '@/components/IconButton';
 import InlineListView from '@/components/InlineListView';
+import PrefetchImages, { PREFETCH_SCREEN_COUNT } from '@/components/PrefetchImages';
 import ProgressBar from '@/components/ProgressBar';
 import ImageWrapper from '@/components/ValidateImageWrapper';
 import { SCREEN_WIDTH } from '@/constants/dimensions';
@@ -116,6 +117,12 @@ function ValidateImageMappingSession(props: Props) {
     const currentTask = taskList[currentTaskIndex] as ValidateImageTask | undefined;
     const maxTasks = taskList.length;
 
+    const upcomingUrls = useMemo(() => (
+        (taskList as ValidateImageTask[])
+            .slice(currentTaskIndex + 1, currentTaskIndex + 1 + PREFETCH_SCREEN_COUNT)
+            .map(({ url }) => url)
+    ), [taskList, currentTaskIndex]);
+
     const options = projectDetails.customOptions;
 
     const flatListRef = useRef<RefType>(null);
@@ -200,6 +207,7 @@ function ValidateImageMappingSession(props: Props) {
 
     return (
         <BlockListView style={styles.view}>
+            <PrefetchImages urls={upcomingUrls} />
             <FlatList
                 style={styles.tasks}
                 ref={flatListRef}

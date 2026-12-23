@@ -6,12 +6,12 @@ import {
 } from 'react';
 import {
     type GestureResponderEvent,
-    ImageBackground,
     PanResponder,
     Pressable,
     StyleSheet,
     View,
 } from 'react-native';
+import { Image } from 'expo-image';
 
 import ImageLoadError from '@/components/ImageLoadError';
 import { type AppTheme } from '@/constants/theme';
@@ -242,7 +242,7 @@ function LocateTile(props: Props) {
 
     return (
         <View style={styles.tile}>
-            <ImageBackground
+            <Image
                 key={imageLoad.retryKey}
                 source={{ uri: upgradeToHttps(url) }}
                 style={styles.image}

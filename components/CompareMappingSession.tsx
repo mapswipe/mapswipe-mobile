@@ -23,6 +23,7 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
+import PrefetchImages, { PREFETCH_SCREEN_COUNT } from '@/components/PrefetchImages';
 import ProgressBar from '@/components/ProgressBar';
 import ScaleBar from '@/components/ScaleBar';
 import Text from '@/components/Text';
@@ -114,6 +115,12 @@ function CompareMappingSession(props: Props) {
     const tasks = useMemo(() => (
         isDefined(compressedTasks) ? compressedTasks : []
     ), [compressedTasks]);
+
+    const upcomingUrls = useMemo(() => (
+        tasks
+            .slice(currentTaskIndex + 1, currentTaskIndex + 1 + PREFETCH_SCREEN_COUNT)
+            .flatMap(({ url, urlB }) => [url, urlB])
+    ), [tasks, currentTaskIndex]);
 
     const { data: groupDetails } = useFirebaseDatabase<
         FbMappingGroupTileMapServiceCreateOnlyInput
@@ -229,6 +236,7 @@ function CompareMappingSession(props: Props) {
 
     return (
         <>
+            <PrefetchImages urls={upcomingUrls} />
             <FlatList
                 ref={flatListRef}
                 data={compressedTasks}
