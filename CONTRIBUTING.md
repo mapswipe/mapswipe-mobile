@@ -13,7 +13,3 @@ Direct AI-generated contributions are not allowed. All contributions must be rev
 ## GitHub Actions
 
 See [docs/deployment.md](docs/deployment.md) for how releases are cut. This is also detailed in the CI config files under `.github/workflows`.
-
-## Troubleshooting and random notes
-
-- When updating dependencies with `pnpm`, make sure that the corresponding `iOS` dependency is updated as well, for instance `Sentry` has a cocoapod that does not seem to sync automatically with the javascript version, which ends up breaking the build.
